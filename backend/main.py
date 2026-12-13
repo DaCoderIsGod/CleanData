@@ -1,7 +1,7 @@
 import json
 from time import perf_counter
 from typing import Any
-
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
@@ -9,9 +9,14 @@ from pydantic import BaseModel, Field, ValidationError
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
-
+import os
 from cleaner import clean_csv, clean_rows
 from sample_data import SAMPLE_ROWS
+
+
+
+load_dotenv()
+
 
 app = FastAPI(title="CleanData API")
 limiter = Limiter(key_func=get_remote_address)
@@ -19,7 +24,7 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", os.getenv("FRONTEND_URL", "https://cleandata-csv-web.vercel.app")],
     allow_methods=["*"],
     allow_headers=["*"],
 )
