@@ -8,7 +8,7 @@ function displayValue(value) {
   return String(value);
 }
 
-export default function DataTable({ columns, rows }) {
+export default function DataTable({ columns, rows, onRemoveColumn }) {
   const [page, setPage] = useState(1);
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const first = rows.length ? (page - 1) * pageSize + 1 : 0;
@@ -28,7 +28,25 @@ export default function DataTable({ columns, rows }) {
       <div className="ws-table-wrap">
         <table className="ws-table">
           <thead>
-            <tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr>
+            <tr>
+              {columns.map((column) => (
+                <th key={column}>
+                  <div className="ws-column-header">
+                    <span>{column}</span>
+                    <button
+                      type="button"
+                      className="ws-column-remove"
+                      aria-label={`Delete ${column} column`}
+                      title={columns.length === 1 ? "Keep at least one column" : `Delete ${column} column`}
+                      disabled={columns.length === 1}
+                      onClick={() => onRemoveColumn(column)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                </th>
+              ))}
+            </tr>
           </thead>
           <tbody>
             {rows.slice(first - 1, last).map((row, index) => (

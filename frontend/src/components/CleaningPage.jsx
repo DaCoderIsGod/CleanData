@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cleanDataset, getSample, toCsv } from "../api/cleanApi";
 import DataTable from "./DataTable";
@@ -33,6 +33,11 @@ export default function CleaningPage() {
   const [error, setError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const [retryCount, setRetryCount] = useState(0);
+  const [removedColumns, setRemovedColumns] = useState([]);
+
+  useEffect(() => {
+    setRemovedColumns([]);
+  }, [csv, fileName]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,7 +83,7 @@ export default function CleaningPage() {
 
   const downloadCsv = () => {
     if (!result) return;
-    const blob = new Blob([toCsv(result.columns, result.rows)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([toCsv(columns, rows)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -87,7 +92,32 @@ export default function CleaningPage() {
     URL.revokeObjectURL(url);
   };
 
-  const stats = result?.stats || {};
+  const columns = useMemo(
+    () => result?.columns.filter((column) => !removedColumns.includes(column)) || [],
+    [result, removedColumns],
+  );
+  const rows = useMemo(
+    () => result?.rows.map((row) => Object.fromEntries(columns.map((column) => [column, row[column]]))) || [],
+    [result, columns],
+  );
+  const stats = useMemo(() => {
+    if (!result) return {};
+    const current = { ...result.stats };
+    current.nulls_cleaned = rows.reduce(
+      (count, row) => count + columns.filter((column) => row[column] == null).length,
+      0,
+    );
+    if (!current.numeric_column || !columns.includes(current.numeric_column)) {
+      const numericColumn = columns.find((column) =>
+        rows.some((row) => typeof row[column] === "number" && Number.isFinite(row[column])),
+      );
+      current.numeric_column = numericColumn || null;
+      current.numeric_total = numericColumn
+        ? rows.reduce((total, row) => total + (Number.isFinite(row[numericColumn]) ? row[numericColumn] : 0), 0)
+        : null;
+    }
+    return current;
+  }, [result, columns, rows]);
   const recipeStatus = loading ? "Cleaning data…" : error ? "Needs attention" : statusMessage || "Ready to run";
 
   return (
@@ -121,7 +151,7 @@ export default function CleaningPage() {
           <div className="ws-main-head">
             <div>
               <h1>Cleaning Page</h1>
-              <p className="ws-muted">Review your automatically cleaned dataset.</p>
+              <p className="ws-muted">Review cleaned data and remove columns before download.</p>
             </div>
             <span className="ws-file">▤ {fileName}</span>
           </div>
@@ -153,7 +183,11 @@ export default function CleaningPage() {
             )}
           </div>
 
-          <DataTable columns={result?.columns || []} rows={result?.rows || []} />
+          <DataTable
+            columns={columns}
+            rows={rows}
+            onRemoveColumn={(column) => setRemovedColumns((current) => [...current, column])}
+          />
         </main>
       </div>
     </div>
