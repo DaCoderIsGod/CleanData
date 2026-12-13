@@ -8,7 +8,13 @@ function displayValue(value) {
   return String(value);
 }
 
-export default function DataTable({ columns, rows, onRemoveColumn }) {
+export default function DataTable({
+  columns,
+  rows,
+  inactiveColumns,
+  activeColumnCount,
+  onToggleColumn,
+}) {
   const [page, setPage] = useState(1);
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const first = rows.length ? (page - 1) * pageSize + 1 : 0;
@@ -30,18 +36,24 @@ export default function DataTable({ columns, rows, onRemoveColumn }) {
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column}>
+                <th key={column} className={inactiveColumns.includes(column) ? "ws-column-inactive" : ""}>
                   <div className="ws-column-header">
                     <span>{column}</span>
                     <button
                       type="button"
-                      className="ws-column-remove"
-                      aria-label={`Delete ${column} column`}
-                      title={columns.length === 1 ? "Keep at least one column" : `Delete ${column} column`}
-                      disabled={columns.length === 1}
-                      onClick={() => onRemoveColumn(column)}
+                      className="ws-column-action"
+                      aria-label={inactiveColumns.includes(column) ? `Bring back ${column} column` : `Exclude ${column} column`}
+                      title={
+                        inactiveColumns.includes(column)
+                          ? `Bring back ${column} column`
+                          : activeColumnCount === 1
+                            ? "Keep at least one column included"
+                            : `Exclude ${column} from the download`
+                      }
+                      disabled={!inactiveColumns.includes(column) && activeColumnCount === 1}
+                      onClick={() => onToggleColumn(column)}
                     >
-                      ×
+                      {inactiveColumns.includes(column) ? "Restore" : "×"}
                     </button>
                   </div>
                 </th>
@@ -52,7 +64,12 @@ export default function DataTable({ columns, rows, onRemoveColumn }) {
             {rows.slice(first - 1, last).map((row, index) => (
               <tr key={`${page}-${index}`}>
                 {columns.map((column) => (
-                  <td key={column}>{displayValue(row[column])}</td>
+                  <td
+                    key={column}
+                    className={inactiveColumns.includes(column) ? "ws-column-inactive" : ""}
+                  >
+                    {displayValue(row[column])}
+                  </td>
                 ))}
               </tr>
             ))}

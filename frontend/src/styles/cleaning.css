@@ -439,12 +439,12 @@
     gap: 12px;
   }
 
-  .ws-column-remove {
+  .ws-column-action {
     display: grid;
-    width: 20px;
+    min-width: 20px;
     height: 20px;
     place-items: center;
-    padding: 0;
+    padding: 0 4px;
     border: 0;
     border-radius: 5px;
     color: #64748b;
@@ -453,14 +453,19 @@
     line-height: 1;
   }
 
-  .ws-column-remove:hover:not(:disabled) {
+  .ws-column-action:hover:not(:disabled) {
     color: #b91c1c;
     background: #fee2e2;
   }
 
-  .ws-column-remove:disabled {
+  .ws-column-action:disabled {
     cursor: not-allowed;
     opacity: 0.35;
+  }
+
+  .ws-column-inactive {
+    color: #94a3b8 !important;
+    background: #f1f5f9 !important;
   }
 
   .ws-table tbody tr:hover {

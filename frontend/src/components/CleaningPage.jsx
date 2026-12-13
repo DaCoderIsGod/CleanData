@@ -33,10 +33,10 @@ export default function CleaningPage() {
   const [error, setError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const [retryCount, setRetryCount] = useState(0);
-  const [removedColumns, setRemovedColumns] = useState([]);
+  const [inactiveColumns, setInactiveColumns] = useState([]);
 
   useEffect(() => {
-    setRemovedColumns([]);
+    setInactiveColumns([]);
   }, [csv, fileName]);
 
   useEffect(() => {
@@ -81,20 +81,10 @@ export default function CleaningPage() {
     setRules((current) => ({ ...current, [key]: !current[key] }));
   };
 
-  const downloadCsv = () => {
-    if (!result) return;
-    const blob = new Blob([toCsv(columns, rows)], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `cleaned_${fileName.replace(/\.csv$/i, "")}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
+  const allColumns = result?.columns || [];
   const columns = useMemo(
-    () => result?.columns.filter((column) => !removedColumns.includes(column)) || [],
-    [result, removedColumns],
+    () => allColumns.filter((column) => !inactiveColumns.includes(column)),
+    [allColumns, inactiveColumns],
   );
   const rows = useMemo(
     () => result?.rows.map((row) => Object.fromEntries(columns.map((column) => [column, row[column]]))) || [],
@@ -118,6 +108,26 @@ export default function CleaningPage() {
     }
     return current;
   }, [result, columns, rows]);
+
+  const toggleColumn = (column) => {
+    setInactiveColumns((current) => {
+      if (current.includes(column)) return current.filter((name) => name !== column);
+      if (allColumns.filter((name) => !current.includes(name)).length <= 1) return current;
+      return [...current, column];
+    });
+  };
+
+  const downloadCsv = () => {
+    if (!result) return;
+    const blob = new Blob([toCsv(columns, rows)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `cleaned_${fileName.replace(/\.csv$/i, "")}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const recipeStatus = loading ? "Cleaning data…" : error ? "Needs attention" : statusMessage || "Ready to run";
 
   return (
@@ -184,9 +194,11 @@ export default function CleaningPage() {
           </div>
 
           <DataTable
-            columns={columns}
-            rows={rows}
-            onRemoveColumn={(column) => setRemovedColumns((current) => [...current, column])}
+            columns={allColumns}
+            rows={result?.rows || []}
+            inactiveColumns={inactiveColumns}
+            activeColumnCount={columns.length}
+            onToggleColumn={toggleColumn}
           />
         </main>
       </div>
