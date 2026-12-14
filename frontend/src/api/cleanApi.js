@@ -1,5 +1,9 @@
+const API_BASE_URL = import.meta.env.PROD
+  ? (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "")
+  : "";
+
 async function postJson(path, data, signal) {
-  const response = await fetch(import.meta.env.VITE_BACKEND_URL + path, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
