@@ -5,6 +5,7 @@ import CleaningPage from "./components/CleaningPage";
 import Contact from "./pages/Contact";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
+import { Analytics } from "@vercel/analytics/react"
 
 const routes = [
   { path: "/", element: <LandingPage /> },
@@ -15,13 +16,13 @@ const routes = [
 
 export default function App() {
   return (
-    <Routes>
+    <><Routes>
       <Route path="/cleaning" element={<CleaningPage />} />
       <Route element={<Layout />}>
         {routes.map((route) => (
           <Route key={route.path} path={route.path} element={route.element} />
         ))}
       </Route>
-    </Routes>
+    </Routes><Analytics /></>
   );
 }
