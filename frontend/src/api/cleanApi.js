@@ -1,5 +1,5 @@
 async function postJson(path, data, signal) {
-  const response = await fetch(path, {
+  const response = await fetch(import.meta.env.VITE_BACKEND_URL + path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
