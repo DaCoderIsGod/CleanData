@@ -8,7 +8,7 @@ export default function Header() {
     <header className="site-header">
       <Link className="brand" to="/">
         <div className="brand-mark">C</div>
-        <span className="brand-name">CleanData</span>
+        <span className="brand-name">ClearSheet</span>
       </Link>
       <nav className="header-nav">
         {navLinks.map((link) => (

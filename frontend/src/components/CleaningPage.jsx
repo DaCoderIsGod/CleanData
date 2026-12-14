@@ -12,7 +12,9 @@ const initialRules = {
 };
 
 function statLabel(key) {
-  return key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return key
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function statValue(key, value) {
@@ -41,9 +43,10 @@ export default function CleaningPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const request = typeof csv === "string"
-      ? cleanDataset({ csv, rules }, controller.signal)
-      : getSample(rules, controller.signal);
+    const request =
+      typeof csv === "string"
+        ? cleanDataset({ csv, rules }, controller.signal)
+        : getSample(rules, controller.signal);
 
     setLoading(true);
     setError("");
@@ -68,7 +71,11 @@ export default function CleaningPage() {
     try {
       localStorage.setItem(
         "cleandata-recipe",
-        JSON.stringify({ name: fileName, rules, savedAt: new Date().toISOString() }),
+        JSON.stringify({
+          name: fileName,
+          rules,
+          savedAt: new Date().toISOString(),
+        }),
       );
       setStatusMessage("Recipe saved on this device.");
     } catch (cause) {
@@ -87,23 +94,35 @@ export default function CleaningPage() {
     [allColumns, inactiveColumns],
   );
   const rows = useMemo(
-    () => result?.rows.map((row) => Object.fromEntries(columns.map((column) => [column, row[column]]))) || [],
+    () =>
+      result?.rows.map((row) =>
+        Object.fromEntries(columns.map((column) => [column, row[column]])),
+      ) || [],
     [result, columns],
   );
   const stats = useMemo(() => {
     if (!result) return {};
     const current = { ...result.stats };
     current.nulls_cleaned = rows.reduce(
-      (count, row) => count + columns.filter((column) => row[column] == null).length,
+      (count, row) =>
+        count + columns.filter((column) => row[column] == null).length,
       0,
     );
     if (!current.numeric_column || !columns.includes(current.numeric_column)) {
       const numericColumn = columns.find((column) =>
-        rows.some((row) => typeof row[column] === "number" && Number.isFinite(row[column])),
+        rows.some(
+          (row) =>
+            typeof row[column] === "number" && Number.isFinite(row[column]),
+        ),
       );
       current.numeric_column = numericColumn || null;
       current.numeric_total = numericColumn
-        ? rows.reduce((total, row) => total + (Number.isFinite(row[numericColumn]) ? row[numericColumn] : 0), 0)
+        ? rows.reduce(
+            (total, row) =>
+              total +
+              (Number.isFinite(row[numericColumn]) ? row[numericColumn] : 0),
+            0,
+          )
         : null;
     }
     return current;
@@ -111,15 +130,19 @@ export default function CleaningPage() {
 
   const toggleColumn = (column) => {
     setInactiveColumns((current) => {
-      if (current.includes(column)) return current.filter((name) => name !== column);
-      if (allColumns.filter((name) => !current.includes(name)).length <= 1) return current;
+      if (current.includes(column))
+        return current.filter((name) => name !== column);
+      if (allColumns.filter((name) => !current.includes(name)).length <= 1)
+        return current;
       return [...current, column];
     });
   };
 
   const downloadCsv = () => {
     if (!result) return;
-    const blob = new Blob([toCsv(columns, rows)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([toCsv(columns, rows)], {
+      type: "text/csv;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -128,7 +151,11 @@ export default function CleaningPage() {
     URL.revokeObjectURL(url);
   };
 
-  const recipeStatus = loading ? "Cleaning data…" : error ? "Needs attention" : statusMessage || "Ready to run";
+  const recipeStatus = loading
+    ? "Cleaning data…"
+    : error
+      ? "Needs attention"
+      : statusMessage || "Ready to run";
 
   return (
     <div className="ws">
@@ -136,14 +163,22 @@ export default function CleaningPage() {
         <div className="ws-header-left">
           <Link className="ws-brand" to="/">
             <span className="ws-brand-mark">C</span>
-            <span className="ws-brand-name">CleanData</span>
+            <span className="ws-brand-name">ClearSheet</span>
           </Link>
           <span className="ws-divider" />
-          <span className="ws-recipe"><span className="ws-dot" />Cleanup Recipe</span>
+          <span className="ws-recipe">
+            <span className="ws-dot" />
+            Cleanup Recipe
+          </span>
           <span className="ws-active">ACTIVE</span>
         </div>
         <div className="ws-header-right">
-          <button type="button" className="ws-btn ws-btn-primary" onClick={downloadCsv} disabled={!result}>
+          <button
+            type="button"
+            className="ws-btn ws-btn-primary"
+            onClick={downloadCsv}
+            disabled={!result}
+          >
             <span className="ws-btn-icon">↓</span>
             Download Clean CSV
           </button>
@@ -161,7 +196,9 @@ export default function CleaningPage() {
           <div className="ws-main-head">
             <div>
               <h1>Cleaning Page</h1>
-              <p className="ws-muted">Review cleaned data and remove columns before download.</p>
+              <p className="ws-muted">
+                Review cleaned data and remove columns before download.
+              </p>
             </div>
             <span className="ws-file">▤ {fileName}</span>
           </div>
@@ -169,7 +206,12 @@ export default function CleaningPage() {
           {error && (
             <div className="ws-error" role="alert">
               <span>{error}</span>
-              <button type="button" onClick={() => setRetryCount((count) => count + 1)}>Retry</button>
+              <button
+                type="button"
+                onClick={() => setRetryCount((count) => count + 1)}
+              >
+                Retry
+              </button>
             </div>
           )}
 
@@ -178,12 +220,16 @@ export default function CleaningPage() {
               <div className="ws-kpi" key={key}>
                 <div className="ws-kpi-top">
                   <span className="ws-kpi-label">{statLabel(key)}</span>
-                  <span className="ws-kpi-icon">{key === "duplicates_removed" ? "✓" : "↗"}</span>
+                  <span className="ws-kpi-icon">
+                    {key === "duplicates_removed" ? "✓" : "↗"}
+                  </span>
                 </div>
                 <div className="ws-kpi-bottom">
                   <span className="ws-kpi-value">{statValue(key, value)}</span>
                   {key === "numeric_total" && stats.numeric_column && (
-                    <span className="ws-kpi-note">Column: {stats.numeric_column}</span>
+                    <span className="ws-kpi-note">
+                      Column: {stats.numeric_column}
+                    </span>
                   )}
                 </div>
               </div>
