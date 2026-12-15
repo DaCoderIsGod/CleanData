@@ -6,6 +6,7 @@ import Contact from "./pages/Contact";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import { Analytics } from "@vercel/analytics/react"
+import { SpeedInsights } from "@vercel/speed-insights/react"
 
 const routes = [
   { path: "/", element: <LandingPage /> },
@@ -23,6 +24,6 @@ export default function App() {
           <Route key={route.path} path={route.path} element={route.element} />
         ))}
       </Route>
-    </Routes><Analytics /></>
+    </Routes><Analytics /><SpeedInsights /></>
   );
 }
