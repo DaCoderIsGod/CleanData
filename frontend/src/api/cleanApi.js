@@ -37,6 +37,10 @@ export function cleanDataset(data, signal) {
   return postJson("/api/clean", { ...data }, signal);
 }
 
+export function getHealthStatus(signal) {
+  return postJson("/api/health", {}, signal);
+}
+
 export function toCsv(columns, rows) {
   const escape = (value) => {
     const text = value == null

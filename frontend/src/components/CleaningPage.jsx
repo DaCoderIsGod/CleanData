@@ -56,7 +56,7 @@ export default function CleaningPage() {
         if (cause.name === "AbortError") return;
         setError(
           cause instanceof TypeError
-            ? "Could not reach the cleanup API. Start the FastAPI backend on port 8000 and retry."
+            ? "Network error or server is unreachable."
             : cause.message,
         );
       })

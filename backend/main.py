@@ -67,6 +67,10 @@ class CleaningRequest(BaseModel):
     rules: CleaningRules = Field(default_factory=CleaningRules)
 
 
+@app.get("/api/health")
+def health_check() -> dict[str, str]:
+    return {"status": "ok"}
+
 @app.get("/api/sample")
 @limiter.limit("30/minute")
 def get_sample(request: Request) -> dict[str, Any]:

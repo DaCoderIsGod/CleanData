@@ -7,7 +7,8 @@ import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
-
+import { useEffect, useState } from "react";
+import { getHealthStatus } from "./api/cleanApi";
 const routes = [
   { path: "/", element: <LandingPage /> },
   { path: "/contact", element: <Contact /> },
@@ -16,6 +17,20 @@ const routes = [
 ];
 
 export default function App() {
+  const [healthStatus, setHealthStatus] = useState(null);
+
+  useEffect(() => {
+    getHealthStatus()
+      .then((status) => setHealthStatus(status))
+      .catch((error) => {
+        console.error("Error fetching health status:", error);
+        setHealthStatus({ status: "error" });
+      });
+  }, []);
+
+  useEffect(() => {
+    document.title = "CleanData - Clean and Normalize Your CSV Data";
+  }, []);
   return (
     <><Routes>
       <Route path="/cleaning" element={<CleaningPage />} />
