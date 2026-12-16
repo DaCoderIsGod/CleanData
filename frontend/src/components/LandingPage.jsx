@@ -49,23 +49,53 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const fileInput = useRef(null);
   const [uploadError, setUploadError] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
 
-  const uploadCsv = async (event) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
+  const uploadFile = async (file) => {
     if (!file) return;
-    input.value = "";
+    if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
+      setUploadError("Please choose a CSV file.");
+      return;
+    }
+
     setUploadError("");
     try {
       navigate("/cleaning", { state: { csv: await file.text(), fileName: file.name } });
     } catch (error) {
-      setUploadError(`Could not read the selected CSV: ${error.message}`);
+      setUploadError(`Could not read the CSV: ${error.message}`);
     }
+  };
+
+  const uploadCsv = (event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    uploadFile(file);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragging(false);
+    uploadFile(event.dataTransfer.files?.[0]);
   };
 
   return (
     <>
-      <section className="hero">
+      <section
+        className={`hero${isDragging ? " is-dragging" : ""}`}
+        onDragEnter={(event) => {
+          event.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragOver={(event) => {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setIsDragging(false);
+        }}
+        onDrop={handleDrop}
+      >
         <div className="hero-copy">
           <span className="eyebrow">MADE FOR YOUR MONDAY MORNING</span>
           <h1 className="hero-title">Stop fixing the same spreadsheet every week.</h1>
@@ -80,6 +110,7 @@ export default function LandingPage() {
               Try Sample Weekly Orders
             </button>
           </div>
+          <p className="drop-hint">Or drop a CSV anywhere in this area.</p>
           <p className="hero-note"><span>No setup calls</span><span>·</span><span>Your files stay yours</span></p>
         </div>
         <PreviewCard />

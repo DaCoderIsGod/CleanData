@@ -4,6 +4,14 @@
   align-items: center;
   gap: 56px;
   padding: 68px;
+  transition: background-color 150ms ease;
+}
+
+.hero.is-dragging {
+  border-radius: 16px;
+  outline: 2px dashed #4f46e5;
+  outline-offset: -12px;
+  background: #f5f3ff;
 }
 
 .hero-copy {
@@ -48,6 +56,11 @@
   display: flex;
   gap: 10px;
   font-size: 12px;
+  color: #64748b;
+}
+
+.drop-hint {
+  font-size: 13px;
   color: #64748b;
 }
 
